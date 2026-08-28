@@ -1,0 +1,217 @@
+{
+  "dataset_name": "UCI Bank Marketing Dataset (bank-full.csv)",
+  "dataset_records": 45211,
+  "original_target_meaning": "Whether the customer subscribed to a term deposit during a phone marketing campaign (yes/no). This is NOT a KYC/AML/credit-risk label in the original dataset.",
+  "academic_relabeling": "For this academic exercise, class 'yes' is displayed as 'Flagged / Higher Risk' and class 'no' as 'Not Flagged / Lower Risk'. This is a naming convention chosen for the assignment, not a real risk determination.",
+  "model_type": "RandomForestClassifier (scikit-learn)",
+  "model_params": {
+    "n_estimators": 300,
+    "max_depth": 8,
+    "min_samples_leaf": 20,
+    "class_weight": "balanced"
+  },
+  "prediction_type": "binary",
+  "positive_class_label": "yes",
+  "negative_class_label": "no",
+  "features_used": [
+    "age",
+    "balance",
+    "job",
+    "education",
+    "contact",
+    "default",
+    "housing",
+    "loan"
+  ],
+  "numeric_features": [
+    "age",
+    "balance"
+  ],
+  "categorical_features": [
+    "job",
+    "education",
+    "contact",
+    "default",
+    "housing",
+    "loan"
+  ],
+  "features_excluded_from_dataset": [
+    "marital",
+    "day",
+    "month",
+    "duration",
+    "campaign",
+    "pdays",
+    "previous",
+    "poutcome"
+  ],
+  "features_excluded_reason": "Only the 8 fields collected on the intake form are used as model inputs, so the live prediction pipeline exactly matches the form. 'duration' (last call length) is additionally known to leak the outcome in this dataset, since it is only known after a call takes place -- it is standard practice to drop it.",
+  "preprocessing": {
+    "numeric": "StandardScaler (zero mean, unit variance)",
+    "categorical": "OneHotEncoder (handle_unknown='ignore')"
+  },
+  "transformed_feature_names": [
+    "age",
+    "balance",
+    "job_admin.",
+    "job_blue-collar",
+    "job_entrepreneur",
+    "job_housemaid",
+    "job_management",
+    "job_retired",
+    "job_self-employed",
+    "job_services",
+    "job_student",
+    "job_technician",
+    "job_unemployed",
+    "job_unknown",
+    "education_primary",
+    "education_secondary",
+    "education_tertiary",
+    "education_unknown",
+    "contact_cellular",
+    "contact_telephone",
+    "contact_unknown",
+    "default_no",
+    "default_yes",
+    "housing_no",
+    "housing_yes",
+    "loan_no",
+    "loan_yes"
+  ],
+  "supports_predict_proba": true,
+  "explainability_method": "SHAP TreeExplainer (exact, tree-based)",
+  "test_set_size": 9043,
+  "metrics": {
+    "accuracy": 0.7033,
+    "roc_auc": 0.7275,
+    "f1": 0.3284,
+    "precision": 0.2234,
+    "recall": 0.62,
+    "confusion_matrix": [
+      [
+        5704,
+        2281
+      ],
+      [
+        402,
+        656
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "actual_no",
+      "actual_yes"
+    ]
+  },
+  "global_feature_importance": [
+    {
+      "feature": "contact_unknown",
+      "importance": 0.22093
+    },
+    {
+      "feature": "age",
+      "importance": 0.14204
+    },
+    {
+      "feature": "balance",
+      "importance": 0.13171
+    },
+    {
+      "feature": "contact_cellular",
+      "importance": 0.10624
+    },
+    {
+      "feature": "housing_yes",
+      "importance": 0.10227
+    },
+    {
+      "feature": "housing_no",
+      "importance": 0.1022
+    },
+    {
+      "feature": "loan_no",
+      "importance": 0.03226
+    },
+    {
+      "feature": "loan_yes",
+      "importance": 0.02943
+    },
+    {
+      "feature": "job_blue-collar",
+      "importance": 0.01792
+    },
+    {
+      "feature": "job_student",
+      "importance": 0.01649
+    },
+    {
+      "feature": "contact_telephone",
+      "importance": 0.01504
+    },
+    {
+      "feature": "education_tertiary",
+      "importance": 0.01492
+    },
+    {
+      "feature": "job_retired",
+      "importance": 0.01308
+    },
+    {
+      "feature": "education_primary",
+      "importance": 0.01126
+    },
+    {
+      "feature": "education_secondary",
+      "importance": 0.0066
+    },
+    {
+      "feature": "job_technician",
+      "importance": 0.00533
+    },
+    {
+      "feature": "job_management",
+      "importance": 0.00445
+    },
+    {
+      "feature": "job_admin.",
+      "importance": 0.00441
+    },
+    {
+      "feature": "job_housemaid",
+      "importance": 0.00409
+    },
+    {
+      "feature": "default_no",
+      "importance": 0.00353
+    },
+    {
+      "feature": "job_services",
+      "importance": 0.0035
+    },
+    {
+      "feature": "job_entrepreneur",
+      "importance": 0.00291
+    },
+    {
+      "feature": "default_yes",
+      "importance": 0.00259
+    },
+    {
+      "feature": "education_unknown",
+      "importance": 0.00225
+    },
+    {
+      "feature": "job_self-employed",
+      "importance": 0.00224
+    },
+    {
+      "feature": "job_unemployed",
+      "importance": 0.00202
+    },
+    {
+      "feature": "job_unknown",
+      "importance": 0.0003
+    }
+  ],
+  "random_state": 42
+}

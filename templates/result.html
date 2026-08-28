@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prediction Result — Customer Risk Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <p class="masthead-eyebrow">Academic Demo &middot; UCI Bank Marketing Dataset</p>
+    <h1>Customer Risk Prediction</h1>
+    <p class="sub">Three independent systems are shown below, each labeled and
+      color-tagged so they are never confused with one another.</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="legend">
+    <div class="legend-chip ml"><span class="dot"></span>Machine Learning Model</div>
+    <div class="legend-chip explain"><span class="dot"></span>Model Explanation</div>
+    <div class="legend-chip rule"><span class="dot"></span>Academic Rule-Based Score</div>
+  </div>
+
+  <!-- ================= SECTION A: MACHINE LEARNING PREDICTION ================= -->
+  <div class="card card-ml">
+    <span class="section-tag tag-ml"><span class="dot"></span>System A &mdash; Machine Learning Prediction</span>
+    <h2>Machine Learning Prediction</h2>
+    <p class="lede">Produced by the trained RandomForestClassifier's <code>predict_proba()</code>
+      on this customer's inputs, run through the same preprocessing pipeline used in training.</p>
+
+    <div class="verdict {{ 'high' if ml.predicted_class == 'yes' else 'low' }}">
+      <div>
+        <div class="verdict-badge">{{ ml.predicted_label|upper }}</div>
+        <div class="verdict-sub">Predicted class: <strong>{{ ml.predicted_class }}</strong>
+          (binary target — the model outputs exactly two classes, no third class is invented)</div>
+      </div>
+    </div>
+
+    <p class="confidence-line">Model confidence: <strong>{{ ml.confidence_pct }}%</strong></p>
+
+    <div class="prob-row">
+      <div>Not Flagged (no)</div>
+      <div class="prob-track"><div class="prob-fill no" style="width: {{ ml.p_no }}%;"></div></div>
+      <div class="prob-value">{{ ml.p_no }}%</div>
+    </div>
+    <div class="prob-row">
+      <div>Flagged (yes)</div>
+      <div class="prob-track"><div class="prob-fill yes" style="width: {{ ml.p_yes }}%;"></div></div>
+      <div class="prob-value">{{ ml.p_yes }}%</div>
+    </div>
+
+    <div class="note">
+      <strong>How the model works:</strong> customer information is processed using
+      the same preprocessing pipeline used during model training (standard scaling for
+      Age and Balance, one-hot encoding for the categorical fields). The trained
+      RandomForestClassifier then estimates the probability of each class directly —
+      these two probabilities are not manually calculated and always sum to 100%.
+    </div>
+  </div>
+
+  <!-- ================= SECTION B: EXPLANATION ================= -->
+  <div class="card card-explain">
+    <span class="section-tag tag-explain"><span class="dot"></span>System B &mdash; Model Explanation</span>
+    <h2>Why was this customer classified as {{ ml.predicted_label }}?</h2>
+    <p class="lede">These are real SHAP (SHapley Additive exPlanations) values computed
+      directly on the trained classifier for this specific customer — not a
+      re-statement of the rule-based score below.</p>
+
+    <ol class="factor-list">
+      {% for f in explanation %}
+      <li class="factor-item">
+        <span class="factor-rank">{{ loop.index }}</span>
+        <span class="factor-label">{{ f.label }}
+          <span class="pill {{ 'up' if f.direction == 'Increases risk' else ('down' if f.direction == 'Decreases risk' else 'neutral') }}">{{ f.direction }}</span>
+        </span>
+        <span class="factor-shap">SHAP {{ '%+.3f'|format(f.shap_value) }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <div class="note">
+      SHAP values show how much each factor pushed this customer's predicted
+      probability of the "Flagged" class up or down, relative to the model's average
+      prediction across the training data. Positive values increase the probability of
+      being flagged; negative values decrease it.
+    </div>
+  </div>
+
+  <!-- ================= Customer Summary ================= -->
+  <div class="card">
+    <h2>Customer Summary</h2>
+    <div class="summary-grid">
+      <div class="summary-item"><span class="k">Age</span><span class="v">{{ customer.age }}</span></div>
+      <div class="summary-item"><span class="k">Occupation</span><span class="v">{{ customer.occupation }}</span></div>
+      <div class="summary-item"><span class="k">Education</span><span class="v">{{ customer.education }}</span></div>
+      <div class="summary-item"><span class="k">Account Balance</span><span class="v">&euro;{{ '{:,}'.format(customer.balance) }}</span></div>
+      <div class="summary-item"><span class="k">Credit Default</span><span class="v">{{ customer.default }}</span></div>
+      <div class="summary-item"><span class="k">Housing Loan</span><span class="v">{{ customer.housing }}</span></div>
+      <div class="summary-item"><span class="k">Personal Loan</span><span class="v">{{ customer.loan }}</span></div>
+      <div class="summary-item"><span class="k">Contact Channel</span><span class="v">{{ customer.contact }}</span></div>
+    </div>
+  </div>
+
+  <!-- ================= SECTION C: ACADEMIC RULE-BASED SCORE ================= -->
+  <div class="card card-rule">
+    <span class="section-tag tag-rule"><span class="dot"></span>System C &mdash; Academic Rule-Based Score</span>
+    <h2>Academic Risk Score</h2>
+    <p class="lede">This is a supplementary rule-based scoring framework defined for
+      this assignment. It is calculated independently of the machine-learning model
+      above and does not feed into or come from it.</p>
+
+    <table class="clean">
+      <thead>
+        <tr><th>Factor</th><th>Customer Value</th><th class="num">Points</th></tr>
+      </thead>
+      <tbody>
+        {% for name, desc, pts in rule.rows %}
+        <tr>
+          <td>{{ name }}</td>
+          <td>{{ desc }}</td>
+          <td class="num">{{ '+%d'|format(pts) if pts > 0 else pts }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <td><strong>Total</strong></td>
+          <td></td>
+          <td class="num"><strong>{{ rule.total }} / {{ rule.max }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rule-total">
+      <span class="big">{{ rule.total }} / {{ rule.max }}</span>
+      <span class="rule-band {{ rule.band }}">{{ rule.band }}</span>
+    </div>
+
+    <div class="calc-line">Rule-Based Score = {{ rule.calc_str }}</div>
+
+    <div class="note">
+      Bands: 0&ndash;1 = Low &middot; 2&ndash;3 = Medium &middot; 4&ndash;11 = High.
+      <strong>This score is a supplementary academic rule-based indicator and is
+      independent of the machine-learning probability above.</strong>
+    </div>
+  </div>
+
+  <!-- ================= Model Information ================= -->
+  <div class="card">
+    <h2>Model Information</h2>
+    <ul class="meta-list">
+      <li><span class="k">Dataset</span><span class="v">{{ metadata.dataset_name }}</span></li>
+      <li><span class="k">Records</span><span class="v mono">{{ '{:,}'.format(metadata.dataset_records) }}</span></li>
+      <li><span class="k">Task</span><span class="v">Customer Risk Classification (academic)</span></li>
+      <li><span class="k">Model</span><span class="v">{{ metadata.model_type }}</span></li>
+      <li><span class="k">Features used</span><span class="v">{{ metadata.features_used|join(', ') }}</span></li>
+      <li><span class="k">Prediction type</span><span class="v">{{ metadata.prediction_type|capitalize }} (2 classes)</span></li>
+      <li><span class="k">Probability source</span><span class="v">Generated by the trained model's <code>predict_proba()</code></span></li>
+      <li><span class="k">Explainability</span><span class="v">{{ metadata.explainability_method }}</span></li>
+      <li><span class="k">Test accuracy</span><span class="v mono">{{ metadata.metrics.accuracy }}</span></li>
+      <li><span class="k">Test ROC AUC</span><span class="v mono">{{ metadata.metrics.roc_auc }}</span></li>
+      <li><span class="k">Test precision / recall</span><span class="v mono">{{ metadata.metrics.precision }} / {{ metadata.metrics.recall }}</span></li>
+    </ul>
+
+    <div class="note">
+      <strong>On the target variable:</strong> {{ metadata.original_target_meaning }}
+      {{ metadata.academic_relabeling }}
+    </div>
+
+    <p class="disclaimer">This application is an academic adaptation of the UCI Bank
+      Marketing dataset. The risk classification is for educational purposes and does
+      not constitute a real KYC, AML, compliance, credit, or financial decision.</p>
+  </div>
+
+  <a class="back-link" href="{{ url_for('index') }}">&larr; Assess another customer</a>
+
+</div>
+
+</body>
+</html>

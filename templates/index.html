@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Risk Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <p class="masthead-eyebrow">Academic Demo &middot; UCI Bank Marketing Dataset</p>
+    <h1>Customer Risk Assessment</h1>
+    <p class="sub">Enter the customer's details below. A trained machine-learning
+      model, a model-explanation step, and a separate academic scoring rubric
+      will each run independently — see the results page for how they differ.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <form class="card" action="{{ url_for('predict') }}" method="POST">
+
+    <fieldset>
+      <legend class="field-group-title">Personal Information</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label for="age">Age</label>
+          <input type="number" id="age" name="age" min="18" max="100" value="40" required>
+        </div>
+        <div class="field">
+          <label for="balance">Account Balance (&euro;)</label>
+          <input type="number" id="balance" name="balance" value="1200" required>
+          <span class="hint">Can be negative (overdrawn).</span>
+        </div>
+        <div class="field">
+          <label for="job">Occupation</label>
+          <select id="job" name="job" required>
+            {% for value, label in options.job %}
+            <option value="{{ value }}" {% if value == 'technician' %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="education">Education</label>
+          <select id="education" name="education" required>
+            {% for value, label in options.education %}
+            <option value="{{ value }}" {% if value == 'secondary' %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="field-group-title">Contact Information</legend>
+      <div class="field">
+        <label for="contact">Contact Channel</label>
+        <select id="contact" name="contact" required>
+          {% for value, label in options.contact %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="field-group-title">Financial / Loan Information</legend>
+      <div class="grid-2">
+        <div class="field">
+          <label>Credit Default</label>
+          <div class="radio-row">
+            {% for value, label in options.yesno %}
+            <label class="radio-pill">
+              <input type="radio" name="default" value="{{ value }}" {% if value == 'no' %}checked{% endif %}>
+              <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="field">
+          <label>Housing Loan</label>
+          <div class="radio-row">
+            {% for value, label in options.yesno %}
+            <label class="radio-pill">
+              <input type="radio" name="housing" value="{{ value }}" {% if value == 'no' %}checked{% endif %}>
+              <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="field">
+          <label>Personal Loan</label>
+          <div class="radio-row">
+            {% for value, label in options.yesno %}
+            <label class="radio-pill">
+              <input type="radio" name="loan" value="{{ value }}" {% if value == 'no' %}checked{% endif %}>
+              <span>{{ label }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="submit-row">
+      <button type="submit" class="btn-primary">Predict Customer Risk</button>
+    </div>
+  </form>
+
+  <p class="disclaimer">This application is an academic adaptation of the UCI Bank
+    Marketing dataset. The risk classification is for educational purposes and does
+    not constitute a real KYC, AML, compliance, credit, or financial decision.</p>
+</div>
+
+</body>
+</html>
